@@ -27,6 +27,19 @@
       "repo": "lshy1993/node-api"
     },
     {
+      "name": "cos-service",
+      "prefix": "/cos",
+      "target": "http://cos-service:8082",
+      "healthPath": "/health",
+      "tracked": [
+        "GET /api/events",
+        "GET /api/regions",
+        "GET /calendar.ics",
+        "GET /calendar/*"
+      ],
+      "repo": "lshy1993/genshin-quiz-backend"
+    },
+    {
       "name": "node-api",
       "prefix": "/node-api",
       "target": "http://node-api:8020",
