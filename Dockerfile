@@ -1,6 +1,8 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json gateway.config.json ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY gateway.config.json ./
 COPY src ./src
 # 构建版本号；留空时在镜像构建时生成时间戳，保证每次 rebuild 都可区分
 ARG GATEWAY_BUILD_VERSION=

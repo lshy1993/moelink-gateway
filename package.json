@@ -8,5 +8,8 @@
     "start": "node src/server.js",
     "test": "node --test test/*.test.js"
   },
+  "dependencies": {
+    "@sentry/node": "^10.19.0"
+  },
   "engines": { "node": ">=20" }
 }

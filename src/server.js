@@ -1,3 +1,6 @@
+const { Sentry, initSentry } = require('./sentry');
+// 在加载 http 等模块前初始化，保证自动 instrumentation 生效；测试导入时保持静默。
+if (require.main === module) initSentry();
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -326,6 +329,7 @@ function createGateway(cfg) {
           try {
             return json(res, 200, await releases.snapshot());
           } catch (e) {
+            Sentry.captureException(e);
             return json(res, 500, { error: e.message });
           }
         }
@@ -351,6 +355,7 @@ function createGateway(cfg) {
           : sub.startsWith('/') ? sub : '/' + sub;
       proxy(req, res, svc, upstreamPath);
     } catch (e) {
+      Sentry.captureException(e);
       if (!res.headersSent) json(res, 500, { error: e.message });
       else res.destroy();
     }
@@ -398,7 +403,11 @@ function createGateway(cfg) {
 if (require.main === module) {
   const gw = createGateway(loadConfig());
   gw.start().then(() => console.log(`moelink-gateway listening on :${gw.server.address().port}`));
-  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => gw.stop().then(() => process.exit(0)));
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.on(sig, () =>
+      gw.stop().then(() => Sentry.close(2000)).finally(() => process.exit(0)),
+    );
+  }
 }
 
 module.exports = { createGateway };
